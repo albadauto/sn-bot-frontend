@@ -1,6 +1,8 @@
 "use client"
 import { useState } from "react";
 import { API_URL } from "./config";
+import { redirect } from "next/dist/server/api-utils";
+import { useRouter } from "next/navigation";
 
 export default function Home() {
   type Message = {
@@ -8,6 +10,7 @@ export default function Home() {
     text: string;
   }
   const [input, setInput] = useState("")
+  const router = useRouter();
   const [messages, setMessages] = useState<Message[]>([
     { role: "bot", text: "Olá, por onde começamos?" }
   ])
@@ -15,6 +18,10 @@ export default function Home() {
   const [loading, setLoading] = useState(false)
 
   async function enviarMensagem(){
+    if(localStorage.getItem('email') === null){
+      router.push('/verifyEmail')
+      return
+    }
     if (!input.trim()) return;
 
     const userMessage: Message = {
